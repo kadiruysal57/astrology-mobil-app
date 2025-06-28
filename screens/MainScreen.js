@@ -1,0 +1,174 @@
+import { useTranslation } from 'react-i18next';
+import {
+  Dimensions,
+  Image,
+  ImageBackground,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import CustomHeader from '../components/CustomHeader';
+import FooterMenu from '../components/FooterMenu';
+
+const backgroundImage = require('../assets/images/bg-screen-1.png');
+
+export default function MainScreen({ navigation }) {
+  const { t } = useTranslation();
+
+  const screenWidth = Dimensions.get('window').width;
+  const cardSize = (screenWidth - 60) / 2;
+
+  const FORTUNE_CARDS = [
+    {
+      key: 'dailymotivation',
+      label: 'daily_motivation',
+      live:1,
+      image: require('../assets/images/daily_motivation.png'),
+      onPress: () => navigation.navigate('DailyMotivation'),
+      
+    },
+    {
+      key: 'astro_daily',
+      label: 'astro_daily',
+      live:2,
+      image: require('../assets/images/astro-daily-2.png'),
+      onPress: () => navigation.navigate('AstroDaily'),
+      
+    },
+    {
+      key: 'coffee',
+      label: 'coffee_fortune',
+      live:2,
+      image: require('../assets/images/coffee_fortune_2.png'),
+      onPress: () => navigation.navigate('CupPhotoUpload'),
+
+      
+    },
+    {
+      key: 'intention',
+      label: 'intention_fortune',
+      live:2,
+      image: require('../assets/images/intention_fortune.png'),
+      onPress: () => navigation.navigate('IntentionFortune'),
+      
+    },
+    {
+      key: 'dream',
+      label: 'dream_interpretation',
+      live:2,
+      image: require('../assets/images/dream_interpretation.png'),
+      onPress: () => navigation.navigate('DreamInterpretation'),
+    },
+   
+    {
+      key: 'birthchart',
+      label: 'birth_chart',
+      live:2,
+      image: require('../assets/images/birth_chart.png'),
+      onPress: () => navigation.navigate('NatalChart'),
+      
+    },
+    {
+      key: 'dailylovecompatibility',
+      label: 'daily_love_compatibility',
+      live:2,
+      image: require('../assets/images/daily_love_compatibility.png'),
+      onPress: () => navigation.navigate('DailyLoveCompatibility'),
+      
+    },
+    
+  ];
+
+  return (
+    <ImageBackground source={backgroundImage} style={styles.background}>
+      <CustomHeader />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={styles.grid}>
+          {FORTUNE_CARDS.map((card) => (
+            <TouchableOpacity
+              key={card.key}
+              style={[styles.cardWrapper, { width: cardSize, height: cardSize * 1.25 }]}
+              onPress={card.onPress}
+              activeOpacity={0.85}
+            >
+              <View style={styles.card}>
+                {card.live == 1 && (
+                  <View style={styles.liveBadge}>
+                    <Text style={styles.liveBadgeText}>{t('live')}</Text>
+                  </View>
+                )}
+                <Image source={card.image} style={styles.cardImage} />
+                <Text style={styles.cardLabel}>{t(card.label)}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+
+      <FooterMenu activeTab="home" />
+    </ImageBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    backgroundColor: '#181834',
+  },
+  container: {
+    padding: 20,
+    paddingTop: 40,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  cardWrapper: {
+    marginBottom: 20,
+  },
+  card: {
+    flex: 1,
+    backgroundColor: '#221C3A',
+    borderRadius: 24,
+    borderWidth: 1.2,
+    borderColor: '#3A2E58',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 18,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  cardImage: {
+    width: 120,
+    height: 120,
+    resizeMode: 'contain',
+    marginBottom: 12,
+  },
+  cardLabel: {
+    color: '#FFE396',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  liveBadge: {
+    position: 'absolute',
+    top: 15,
+    right: 15,
+    backgroundColor: '#FF4C4C',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    zIndex: 2,
+  },
+  liveBadgeText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+});
