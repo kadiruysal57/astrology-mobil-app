@@ -13,8 +13,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { logoutThunk } from '../redux/authThunks';
 
-const logo = require('../assets/images/mugeliapp_logo.png');
+import { useDispatch } from 'react-redux';
+const logo = require('../assets/images/falia-logo.png');
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 const coinImage = require('../assets/images/coin.png');
 const iconProfile = require('../assets/images/profile-new.png');
@@ -25,6 +27,8 @@ const iconFollow = require('../assets/images/follow-new.png');
 const screenWidth = Dimensions.get('window').width;
 
 export default function CustomHeader() {
+  const dispatch = useDispatch();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const slideAnim = useRef(new Animated.Value(screenWidth)).current;
   const { t, i18n } = useTranslation();
@@ -80,7 +84,7 @@ export default function CustomHeader() {
               <Text style={styles.menuText}>{t('fallow_win')}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Login')}>
+            <TouchableOpacity style={styles.menuItem} onPress={() => dispatch(logoutThunk())}>
               <Image source={iconLogout} style={styles.menuIcon} resizeMode="contain" />
               <Text style={styles.menuText}>{t('logout')}</Text>
             </TouchableOpacity>

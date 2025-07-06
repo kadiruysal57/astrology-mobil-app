@@ -1,9 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import i18n from 'i18next';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -11,69 +13,132 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCredentials } from '../redux/authSlice';
+
+import api from '../utils/api';
 
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 
 const zodiacOptions = [
-  { label: 'aries', value: 'aries' },
-  { label: 'taurus', value: 'taurus' },
-  { label: 'gemini', value: 'gemini' },
-  { label: 'cancer', value: 'cancer' },
-  { label: 'leo', value: 'leo' },
-  { label: 'virgo', value: 'virgo' },
-  { label: 'libra', value: 'libra' },
-  { label: 'scorpio', value: 'scorpio' },
-  { label: 'sagittarius', value: 'sagittarius' },
-  { label: 'capricorn', value: 'capricorn' },
-  { label: 'aquarius', value: 'aquarius' },
-  { label: 'pisces', value: 'pisces' },
+  { id: 1, label: 'aries', value: 'aries' },
+  { id: 2, label: 'taurus', value: 'taurus' },
+  { id: 3, label: 'gemini', value: 'gemini' },
+  { id: 4, label: 'cancer', value: 'cancer' },
+  { id: 5, label: 'leo', value: 'leo' },
+  { id: 6, label: 'virgo', value: 'virgo' },
+  { id: 7, label: 'libra', value: 'libra' },
+  { id: 8, label: 'scorpio', value: 'scorpio' },
+  { id: 9, label: 'sagittarius', value: 'sagittarius' },
+  { id: 10, label: 'capricorn', value: 'capricorn' },
+  { id: 11, label: 'aquarius', value: 'aquarius' },
+  { id: 12, label: 'pisces', value: 'pisces' },
 ];
 
 const genderOptions = [
-  { label: 'male', value: 'male' },
-  { label: 'female', value: 'female' },
-  { label: 'lgbtq', value: 'lgbtq' },
+  { id: 1, label: 'male', value: 'male' },
+  { id: 2, label: 'female', value: 'female' },
+  { id: 3, label: 'lgbtq', value: 'lgbtq' },
 ];
 
 const relationshipOptions = [
-  { label: 'no_relationship', value: 'no_relationship' },
-  { label: 'platonic', value: 'platonic' },
-  { label: 'complicated', value: 'complicated' },
-  { label: 'flirting', value: 'flirting' },
-  { label: 'in_relationship', value: 'in_relationship' },
-  { label: 'recent_breakup', value: 'recent_breakup' },
-  { label: 'engaged', value: 'engaged' },
-  { label: 'married', value: 'married' },
-  { label: 'divorced', value: 'divorced' },
-  { label: 'widowed', value: 'widowed' },
-  { label: 'living_apart', value: 'living_apart' },
+  { id: 1, label: 'no_relationship', value: 'no_relationship' },
+  { id: 2, label: 'platonic', value: 'platonic' },
+  { id: 3, label: 'complicated', value: 'complicated' },
+  { id: 4, label: 'flirting', value: 'flirting' },
+  { id: 5, label: 'in_relationship', value: 'in_relationship' },
+  { id: 6, label: 'recent_breakup', value: 'recent_breakup' },
+  { id: 7, label: 'engaged', value: 'engaged' },
+  { id: 8, label: 'married', value: 'married' },
+  { id: 9, label: 'divorced', value: 'divorced' },
+  { id: 10, label: 'widowed', value: 'widowed' },
+  { id: 11, label: 'living_apart', value: 'living_apart' },
 ];
 
 const professionOptions = [
-  { label: 'housewife', value: 'housewife' },
-  { label: 'unemployed', value: 'unemployed' },
-  { label: 'job_seeking', value: 'job_seeking' },
-  { label: 'student', value: 'student' },
-  { label: 'academic', value: 'academic' },
-  { label: 'self_employed', value: 'self_employed' },
-  { label: 'public_sector', value: 'public_sector' },
-  { label: 'private_sector', value: 'private_sector' },
-  { label: 'retired', value: 'retired' },
+  { id: 1, label: 'housewife', value: 'housewife' },
+  { id: 2, label: 'unemployed', value: 'unemployed' },
+  { id: 3, label: 'job_seeking', value: 'job_seeking' },
+  { id: 4, label: 'student', value: 'student' },
+  { id: 5, label: 'academic', value: 'academic' },
+  { id: 6, label: 'self_employed', value: 'self_employed' },
+  { id: 7, label: 'public_sector', value: 'public_sector' },
+  { id: 8, label: 'private_sector', value: 'private_sector' },
+  { id: 9, label: 'retired', value: 'retired' },
 ];
 
 export default function Information({ navigation }) {
+   
+
+  const user = useSelector((state) => state.auth.user);
+  const token = useSelector((state) => state.auth.token);
+
   const { t } = useTranslation();
+  const [errors, setErrors] = useState({});
+  const [generalError, setGeneralError] = useState('');
+  const dispatch = useDispatch();
+  
 
   // Main values
-  const [gender, setGender] = useState('');
+  const [gender, setGender] = useState(''); user
   const [relationship, setRelationship] = useState('');
   const [profession, setProfession] = useState('');
   const [zodiac, setZodiac] = useState('');
   const [birthDate, setBirthDate] = useState(null);
   const [birthTime, setBirthTime] = useState(null);
+  const [birthPlace, setBirthPlace] = useState('');
+  const [City, setCity] = useState('');
+  const birthPlaceRef = useRef(null);
+  const cityRef = useRef(null);
+
+  useEffect(() => {
+    if (user?.gender) {
+      const selectedOption = genderOptions.find(option => option.id === user.gender);
+      if (selectedOption) {
+        setGender(selectedOption.value); // örnek: 'female'
+      }
+    }
+   if (user?.birth_date) {
+      setBirthDate(new Date(user.birth_date));
+   }
+   if (user?.birth_time) {
+      const [hours, minutes] = user.birth_time.split(':');
+      const timeAsDate = new Date();
+      timeAsDate.setHours(parseInt(hours));
+      timeAsDate.setMinutes(parseInt(minutes));
+      timeAsDate.setSeconds(0);
+      setBirthTime(timeAsDate);
+    }
+    if (user?.birth_place) {
+      setBirthPlace(user.birth_place);
+    }
+    if (user?.city) {
+      setCity(user.city);
+    }
+     if (user?.zodiac_sign) {
+      const selectedOption = zodiacOptions.find(option => option.id === user.zodiac_sign);
+      if (selectedOption) {
+        setZodiac(selectedOption.value); 
+      }
+    }
+    if (user?.relationship_status) {
+      const selectedOption = relationshipOptions.find(option => option.id === user.relationship_status);
+      if (selectedOption) {
+        setRelationship(selectedOption.value); 
+      }
+    }
+    if (user?.profession) {
+      const selectedOption = professionOptions.find(option => option.id === user.profession);
+      if (selectedOption) {
+        setProfession(selectedOption.value); 
+      }
+    }
+
+  }, [user]);
 
   // Modal controllers
   const [langOpen, setLangOpen] = useState(false);
@@ -88,6 +153,9 @@ export default function Information({ navigation }) {
   const [timeModalOpen, setTimeModalOpen] = useState(false);
   const [tempDate, setTempDate] = useState(birthDate || new Date(2000,0,1));
   const [tempTime, setTempTime] = useState(birthTime || new Date(2000,0,1,12,0));
+
+  
+   
 
   const handleSelect = (lang) => {
     i18n.changeLanguage(lang);
@@ -127,7 +195,60 @@ export default function Information({ navigation }) {
     setModalVisible(false);
   };
 
-  // Modal içeriği
+  
+
+  const handleSave = async () => {
+    setErrors({});
+    setGeneralError('');
+
+    try {
+      const selectedGender = genderOptions.find(item => item.value === gender);
+      const selectedRelationship = relationshipOptions.find(item => item.value === relationship);
+      const selectedProfession = professionOptions.find(item => item.value === profession);
+      const selectedZodiac = zodiacOptions.find(item => item.value === zodiac);
+
+      const payload = {
+        gender: selectedGender ? selectedGender.id : null,
+        relationship: selectedRelationship ? selectedRelationship.id : null,
+        job: selectedProfession ? selectedProfession.id : null,
+        birth_place: birthPlace || null,
+        city: City || null,
+        horoscope: selectedZodiac ? selectedZodiac.id : null,
+        birth_date: birthDate ? birthDate.toISOString().split('T')[0] : null,
+        birth_time: birthTime ? birthTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null,
+      };
+
+      const response = await api.post('/profileUpdate', payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const updatedUser = response.data?.data;
+
+      dispatch(setCredentials({
+        user: updatedUser,
+        token, // token değişmediyse tekrar ekle
+      }));
+
+      await AsyncStorage.setItem('auth', JSON.stringify({
+        user: updatedUser,
+        token,
+      }));
+
+      navigation.replace('Main',{ updated: true });
+
+    } catch (err) {
+      console.log(err);
+      const backendErrors = err.response?.data?.errors || {};
+      const message = err.response?.data?.message;
+      setErrors(backendErrors);
+      setGeneralError(message || '');
+    }
+  };
+
+
+
   const renderSelectModal = () => (
     <Modal visible={modalVisible} transparent animationType="slide">
       <View style={styles.bottomModalOverlay}>
@@ -284,9 +405,11 @@ export default function Information({ navigation }) {
             }}
           >
             <Text style={styles.selectBoxText}>
-              {birthDate ? birthDate.toLocaleDateString() : t('select')}
+             {birthDate ? birthDate.toLocaleDateString('tr-TR') : t('select')}
             </Text>
+           
           </TouchableOpacity>
+           {errors.birth_date && <Text style={{ color: 'red' }}>{errors.birth_date[0]}</Text>}
           {renderDateModal()}
 
           {/* Doğum Saati */}
@@ -304,7 +427,40 @@ export default function Information({ navigation }) {
                 : t('select')}
             </Text>
           </TouchableOpacity>
+          {errors.birth_time && <Text style={{ color: 'red' }}>{errors.birth_time[0]}</Text>}
           {renderTimeModal()}
+
+          <View>
+            <Text style={styles.label}>{t('birthPlace')}</Text>
+            <TextInput
+              ref={birthPlaceRef}
+              style={styles.input}
+              placeholder={t('birthPlace')}
+              placeholderTextColor="#ccc"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              value={birthPlace}
+              onChangeText={setBirthPlace}
+              onSubmitEditing={() => cityRef.current?.focus()} // ⬅️ Burada city'e geçiyoruz
+            />
+            {errors.birth_place && <Text style={{ color: 'red' }}>{errors.birth_place[0]}</Text>}
+          </View>
+
+          <View>
+            <Text style={styles.label}>{t('city')}</Text>
+            <TextInput
+              ref={cityRef}
+              style={styles.input}
+              placeholder={t('city')}
+              placeholderTextColor="#ccc"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              value={City}
+              onChangeText={setCity}
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
+            {errors.city && <Text style={{ color: 'red' }}>{errors.city[0]}</Text>}
+          </View>
 
           {/* Burç */}
           <Text style={styles.label}>{t('zodiac_sign')}</Text>
@@ -316,6 +472,7 @@ export default function Information({ navigation }) {
               {zodiac ? t(zodiac) : t('select')}
             </Text>
           </TouchableOpacity>
+          {errors.horoscope && <Text style={{ color: 'red' }}>{errors.horoscope[0]}</Text>}
 
           {/* Gender */}
           <Text style={styles.label}>{t('gender')}</Text>
@@ -327,6 +484,7 @@ export default function Information({ navigation }) {
               {gender ? t(gender) : t('select')}
             </Text>
           </TouchableOpacity>
+          {errors.gender && <Text style={{ color: 'red' }}>{errors.gender[0]}</Text>}
 
           {/* Relationship Status */}
           <Text style={styles.label}>{t('relationship_status')}</Text>
@@ -338,6 +496,7 @@ export default function Information({ navigation }) {
               {relationship ? t(relationship) : t('select')}
             </Text>
           </TouchableOpacity>
+           {errors.relationship && <Text style={{ color: 'red' }}>{errors.relationship[0]}</Text>}
 
           {/* Profession */}
           <Text style={styles.label}>{t('profession')}</Text>
@@ -349,12 +508,15 @@ export default function Information({ navigation }) {
               {profession ? t(profession) : t('select')}
             </Text>
           </TouchableOpacity>
+          {errors.job && <Text style={{ color: 'red' }}>{errors.job[0]}</Text>}
 
           <View style={{ height: 40 }} />
 
-          <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('Main')}>
+          <TouchableOpacity style={styles.loginButton} onPress={handleSave}>
             <Text style={styles.loginText}>{t('save_continue')}</Text>
           </TouchableOpacity>
+
+          
         </ScrollView>
         {renderSelectModal()}
         {renderDateModal()}
@@ -366,6 +528,13 @@ export default function Information({ navigation }) {
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
+  input: {
+    backgroundColor: '#ffffff22',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    color :'#fff'
+  },
   overlay: {
     paddingHorizontal: 30,
     paddingTop: 40,    // <<--- BAŞLIK YUKARIYA ALINDI

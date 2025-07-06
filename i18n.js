@@ -97,7 +97,7 @@ i18n
           continue: 'Continue',
 
           cupPhotoText: 'Upload Cup Photos',
-          cupPhotoMiniText: 'You must upload at least one photo.',
+          cupPhotoMiniText: 'Please upload 3 photos: two of the coffee cup and one of the coffee saucer.',
           permission: 'Permission Required',
           permission_text: 'You need to grant access to your gallery for the app to work properly.',
 
@@ -137,6 +137,25 @@ i18n
           daily_comment :'Daily Comment',
           send_cup_photo: 'Read My Coffee Fortune',
 
+          birthPlace:'Birth Place',
+          city:'The City You Live In',
+
+          forgot_password: 'Forgot Password',
+
+          send_code : "Send Code",
+          success_update : "Your profile has been updated successfully.",
+          forgot_code_send : "Your Password Reset Code Has Been Sent To Your Email",
+
+          verify_code: "Your Reset Code",
+          enter_verification_code: "Enter your reset code",
+          verify: "Verify",
+          reset_password: "Reset Password",
+          password_repeat: "Password (Repeat)",
+          reset: "Reset",
+          passwords_not_match: "Passwords do not match",
+          token_valid: 'Password reset code is valid',
+          success_reset_password: "Your password has been reset. Redirecting...",
+          session_expired : 'Session Expired',
         }
       },
       tr: {
@@ -231,7 +250,7 @@ i18n
           continue: "Devam Et",
 
           cupPhotoText:"Fincan Fotoğraflarını Yükle",
-          cupPhotoMiniText:"En az bir fotoğraf yüklemelisin.",
+          cupPhotoMiniText:"Lütfen 3 fotoğraf yükleyin: 2 adet fincan ve 1 adet kahve tabağı (altlık) fotoğrafı.",
           permission:'İzin Gerekli',
           permission_text:'Uygulamanın galeriye erişmesine izin vermeniz gerekiyor.',
 
@@ -272,6 +291,26 @@ i18n
           daily_comment :'Günlük Yorum',
           send_cup_photo:'Kahve Falıma Bak',
 
+          birthPlace:'Doğum Yeri',
+          city:'Yaşadığın Şehir',
+
+          forgot_password: 'Şifremi Unuttum',
+
+          send_code : "Kod Gönder",
+
+          success_update : "Profiliniz başarıyla güncellendi",
+          forgot_code_send : "Şifre Sıfırlama Kodunuz Mailinize İletildi",
+
+          verify_code : 'Sıfırlama Kodunuz',
+          enter_verification_code : 'Sıfırlama kodunuzu Giriniz',
+          verify:'Doğrula',
+          reset_password: "Şifreyi Sıfırla",
+          password_repeat: "Şifre (Tekrar)",
+          reset: "Sıfırla",
+          passwords_not_match: "Şifreler uyuşmuyor",
+          token_valid: 'Şifre Sıfırlama Kodu Geçerli',
+          success_reset_password:'Şifreniz Sıfırlandı Yönlendiriyorsunuz',
+          session_expired : 'Oturum süresi dolmuş',
         }
       }
     },
