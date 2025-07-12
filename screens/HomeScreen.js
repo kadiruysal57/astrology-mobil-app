@@ -1,5 +1,6 @@
+import * as TrackingTransparency from 'expo-tracking-transparency';
 import i18n from 'i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     Dimensions,
@@ -10,7 +11,6 @@ import {
     View,
 } from 'react-native';
 
-import { useLayoutEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 const backgroundImage = require('../assets/images/bg-screen.png');
@@ -26,11 +26,24 @@ setOpen(false);
 
 const token = useSelector((state) => state.auth.token);
 
-useLayoutEffect(() => {
-if (token) {
+useEffect(() => {
+  (async () => {
+    const status = await TrackingTransparency.getTrackingPermissionsAsync();
+    console.log(status);
+    if (status.granted === false) {
+      await TrackingTransparency.requestTrackingPermissionsAsync();
+    }
+  })();
+}, []);
+
+ useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (token) {
 navigation.replace('Main');
 }
-}, [token]);
+    });
+   return unsubscribe;
+  }, [ token]);
 
 return (
 <ImageBackground source={backgroundImage} style={styles.background}>

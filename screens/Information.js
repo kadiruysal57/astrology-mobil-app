@@ -76,6 +76,7 @@ export default function Information({ navigation }) {
 
   const user = useSelector((state) => state.auth.user);
   const token = useSelector((state) => state.auth.token);
+  const gold = useSelector((state) => state.auth.gold);
 
   const { t } = useTranslation();
   const [errors, setErrors] = useState({});
@@ -92,8 +93,10 @@ export default function Information({ navigation }) {
   const [birthTime, setBirthTime] = useState(null);
   const [birthPlace, setBirthPlace] = useState('');
   const [City, setCity] = useState('');
+  const [Fullname, setFullname] = useState('');
   const birthPlaceRef = useRef(null);
   const cityRef = useRef(null);
+  const fullnameRef = useRef(null);
 
   useEffect(() => {
     if (user?.gender) {
@@ -104,6 +107,9 @@ export default function Information({ navigation }) {
     }
    if (user?.birth_date) {
       setBirthDate(new Date(user.birth_date));
+   }
+   if (user?.fullname) {
+      setFullname(user.fullname);
    }
    if (user?.birth_time) {
       const [hours, minutes] = user.birth_time.split(':');
@@ -140,15 +146,12 @@ export default function Information({ navigation }) {
 
   }, [user]);
 
-  // Modal controllers
   const [langOpen, setLangOpen] = useState(false);
 
-  // Select Modal Controllers
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState(''); // 'zodiac', 'gender', 'relationship', 'profession'
   const [tempValue, setTempValue] = useState('');
   
-  // Date/Time picker modals
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [timeModalOpen, setTimeModalOpen] = useState(false);
   const [tempDate, setTempDate] = useState(birthDate || new Date(2000,0,1));
@@ -208,6 +211,7 @@ export default function Information({ navigation }) {
       const selectedZodiac = zodiacOptions.find(item => item.value === zodiac);
 
       const payload = {
+        fullname: Fullname ? Fullname : null,
         gender: selectedGender ? selectedGender.id : null,
         relationship: selectedRelationship ? selectedRelationship.id : null,
         job: selectedProfession ? selectedProfession.id : null,
@@ -217,6 +221,7 @@ export default function Information({ navigation }) {
         birth_date: birthDate ? birthDate.toISOString().split('T')[0] : null,
         birth_time: birthTime ? birthTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null,
       };
+      console.log(payload);
 
       const response = await api.post('/profileUpdate', payload, {
         headers: {
@@ -228,12 +233,14 @@ export default function Information({ navigation }) {
 
       dispatch(setCredentials({
         user: updatedUser,
-        token, // token değişmediyse tekrar ekle
+        token, 
+        gold, 
       }));
 
       await AsyncStorage.setItem('auth', JSON.stringify({
         user: updatedUser,
         token,
+        gold,
       }));
 
       navigation.replace('Main',{ updated: true });
@@ -394,7 +401,21 @@ export default function Information({ navigation }) {
 
           {/* Başlık */}
           <Text style={styles.title}>{t('personal_info')}</Text>
-
+          <View>
+            <Text style={styles.label}>{t('fullname')}</Text>
+            <TextInput
+              ref={fullnameRef}
+              style={styles.input}
+              placeholder={t('fullname')}
+              placeholderTextColor="#ccc"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              value={Fullname}
+              onChangeText={setFullname}
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
+            {errors.city && <Text style={{ color: 'red' }}>{errors.city[0]}</Text>}
+          </View> 
           {/* Doğum Tarihi */}
           <Text style={styles.label}>{t('birth_date')}</Text>
           <TouchableOpacity
@@ -412,6 +433,7 @@ export default function Information({ navigation }) {
            {errors.birth_date && <Text style={{ color: 'red' }}>{errors.birth_date[0]}</Text>}
           {renderDateModal()}
 
+           
           {/* Doğum Saati */}
           <Text style={styles.label}>{t('birth_time')}</Text>
           <TouchableOpacity

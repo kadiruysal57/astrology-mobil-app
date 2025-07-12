@@ -52,18 +52,20 @@ export default function RegisterScreen({ navigation }) {
         password,
       });
 
-      const { data, token } = response.data;
+      const { data, token,gold } = response.data;
 
       // Redux'a at
       dispatch(setCredentials({
         user: data,        
         token: token,
+        gold: gold,
       }));
 
       // AsyncStorage'a kaydet
       await AsyncStorage.setItem('auth', JSON.stringify({
         token: token,
         user: data,
+        gold: gold,
       }));
 
       navigation.navigate('Information'); 

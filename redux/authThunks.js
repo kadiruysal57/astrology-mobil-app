@@ -3,7 +3,7 @@ import { logout } from './authSlice';
 
 export const logoutThunk = () => async (dispatch) => {
   try {
-    await AsyncStorage.removeItem('auth'); // burada token değil, auth tümü silinir
+    await AsyncStorage.removeItem('auth');
     dispatch(logout());
   } catch (error) {
     console.log('Logout sırasında hata:', error);

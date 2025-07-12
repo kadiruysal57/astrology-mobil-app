@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 import {
   Animated,
@@ -27,6 +28,9 @@ const iconFollow = require('../assets/images/follow-new.png');
 const screenWidth = Dimensions.get('window').width;
 
 export default function CustomHeader() {
+  const fullname = useSelector((state) => state.auth.user?.fullname || '');
+  const gold = useSelector((state) => state.auth.gold || '0');
+  const initial = fullname.charAt(0).toUpperCase();
   const dispatch = useDispatch();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,13 +55,13 @@ export default function CustomHeader() {
       <ImageBackground source={backgroundImage} style={styles.header}>
         <View style={styles.left}>
           <Image source={coinImage} style={styles.coin} resizeMode="contain" />
-          <Text style={styles.coinText}>1</Text>
+          <Text style={styles.coinText}>{gold}</Text>
         </View>
 
         <Image source={logo} style={styles.logo} resizeMode="contain" />
 
         <TouchableOpacity style={styles.right} onPress={() => setMenuOpen(true)}>
-          <Text style={styles.initial}>K</Text>
+          <Text style={styles.initial}>{initial}</Text>
         </TouchableOpacity>
       </ImageBackground>
 

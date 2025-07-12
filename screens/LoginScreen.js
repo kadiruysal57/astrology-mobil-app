@@ -76,9 +76,11 @@ export default function LoginScreen({ navigation }) {
       dispatch(setCredentials({
         user: data.data,        
         token: data.token,
+        gold: data.gold,
       }));
       await AsyncStorage.setItem('auth', JSON.stringify({
         token: data.token,
+        gold: data.gold,
         user: data.data,
       }));
 

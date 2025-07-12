@@ -156,6 +156,12 @@ i18n
           token_valid: 'Password reset code is valid',
           success_reset_password: "Your password has been reset. Redirecting...",
           session_expired : 'Session Expired',
+          tarot : 'Tarot',
+          tarot_send : 'Read My Tarot',
+          select_to_card : 'Tap on the cards to select',
+          past : 'Past',
+          present : 'Present',
+          future : 'Future',
         }
       },
       tr: {
@@ -311,6 +317,12 @@ i18n
           token_valid: 'Şifre Sıfırlama Kodu Geçerli',
           success_reset_password:'Şifreniz Sıfırlandı Yönlendiriyorsunuz',
           session_expired : 'Oturum süresi dolmuş',
+          tarot : 'Tarot',
+          tarot_send : 'Tarot Falıma Bak',
+          select_to_card : 'Kartlara tıklayarak seç',
+          past : 'Geçmiş',
+          present : 'Şimdi',
+          future : 'Gelecek',
         }
       }
     },

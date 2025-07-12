@@ -19,6 +19,7 @@ import NatalChartScreen from './screens/NatalChartScreen';
 import NotificationScreen from './screens/NotificationScreen';
 import RegisterScreen from './screens/RegisterScreen';
 import ResetPasswordScreen from './screens/ResetPasswordScreen';
+import TarotDragScreen from './screens/TarotDragScreen';
 const Stack = createNativeStackNavigator();
 
 export default function AuthWrapper() {
@@ -48,6 +49,7 @@ export default function AuthWrapper() {
           <Stack.Screen name="NatalChart" component={NatalChartScreen} />
           <Stack.Screen name="DailyLoveCompatibility" component={DailyLoveCompatibilityScreen} />
           <Stack.Screen name="DailyMotivation" component={DailyMotivationScreen} />
+          <Stack.Screen name="Tarot" component={TarotDragScreen} />
         </>
       )}
     </Stack.Navigator>

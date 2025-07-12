@@ -80,15 +80,15 @@ export default function CupPhotoUploadScreen() {
         </View>
 
         <TouchableOpacity
-        style={[
-          styles.captureButton,
-          images.length < 3 && { opacity: 0.5 },
-        ]}
-        disabled={images.length < 3}
-        onPress={() => {
-          console.log('Yüklenen görseller:', images);
-        }}
-      >
+          style={[
+            styles.captureButton,
+            images.length < 3 && { opacity: 0.5 },
+          ]}
+          disabled={images.length < 3}
+          onPress={() => {
+            console.log('Yüklenen görseller:', images);
+          }}
+        >
         <Text style={styles.captureText}>{t('send_cup_photo')}</Text>
       </TouchableOpacity>
       </View>

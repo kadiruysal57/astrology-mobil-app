@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     borderTopColor: '#333',
     borderTopWidth: 1,
+    backgroundColor:'#332d55',
   },
   tab: {
     flex: 1,

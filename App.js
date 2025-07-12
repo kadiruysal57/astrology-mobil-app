@@ -43,7 +43,7 @@ function RootApp() {
 export default function App() {
   return (
     <Provider store={store}>
-      <NavigationContainer ref={navigationRef}>
+      <NavigationContainer  ref={navigationRef}>
        
         <StatusBar style="light" translucent backgroundColor="transparent" />
         <RootApp />
