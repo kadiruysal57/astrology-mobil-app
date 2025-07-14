@@ -103,7 +103,6 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
-      {/* Dil seçici */}
       {loading && <FullScreenLoader />}
 
       <View style={styles.languageContainer}>

@@ -5,22 +5,84 @@ import {
   Alert,
   Image,
   ImageBackground,
+  InteractionManager,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-
+import Toast from 'react-native-toast-message';
+  
 import CustomHeader from '../components/CustomHeader';
 import FooterMenu from '../components/FooterMenu';
-
+import FullScreenLoader from '../components/FullScreenLoader';
+import { updateGold } from '../helpers/updateGold';
+import api from '../utils/api';
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 const cameraIcon = require('../assets/images/camera_icon.png');
 
-export default function CupPhotoUploadScreen() {
+
+export default function CupPhotoUploadScreen({ navigation }) {
   const [images, setImages] = useState([]);
   const { t } = useTranslation();
+  const [loading, setLoading] = useState(true);
 
+  const sendFortuneImages = async (images, setLoading) => {
+    const formData = new FormData();
+
+    formData.append('cup_top', {
+      uri: images[0],
+      name: 'cup_top.jpg',
+      type: 'image/jpeg',
+    });
+    formData.append('cup_bottom', {
+      uri: images[1],
+      name: 'cup_bottom.jpg',
+      type: 'image/jpeg',
+    });
+    formData.append('saucer', {
+      uri: images[2],
+      name: 'saucer.jpg',
+      type: 'image/jpeg',
+    });
+
+    try {
+      setLoading(true);
+
+      const response = await api.post('/coffee-fortune', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      Toast.show({
+        type: 'success',
+        text1: response.data.message,
+      });
+      await updateGold();
+      setTimeout(() => {
+        navigation.replace('Inbox');
+      }, 1500);
+    } catch (error) {
+      await updateGold();
+      navigation.replace('Main');
+      Toast.show({
+        type: 'error',
+        text1: error.response.data.message,
+      });
+      setLoading(false);
+    } 
+  };
+
+
+
+  useEffect(() => {
+    const task = InteractionManager.runAfterInteractions(() => {
+      setLoading(false);
+    });
+
+    return () => task.cancel(); // Cleanup
+  }, []);
   useEffect(() => {
     (async () => {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -51,6 +113,7 @@ export default function CupPhotoUploadScreen() {
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
+      {loading && <FullScreenLoader />}
       <CustomHeader />
       <View style={styles.container}>
         <Text style={styles.title}>{t('cupPhotoText')}</Text>
@@ -60,12 +123,21 @@ export default function CupPhotoUploadScreen() {
           {[...Array(3)].map((_, index) => (
             <TouchableOpacity
               key={index}
-              onPress={pickImage}
+              onPress={() => {
+                if (images[index]) {
+                  // Resmi sil
+                  const newImages = [...images];
+                  newImages.splice(index, 1);
+                  setImages(newImages);
+                } else {
+                  // Resim seç
+                  pickImage();
+                }
+              }}
               style={[
                 styles.imageBox,
                 images[index] && styles.imageSelected,
               ]}
-              disabled={images.length > index}
             >
               {images[index] ? (
                 <Image
@@ -79,14 +151,14 @@ export default function CupPhotoUploadScreen() {
           ))}
         </View>
 
-        <TouchableOpacity
+      <TouchableOpacity
           style={[
             styles.captureButton,
             images.length < 3 && { opacity: 0.5 },
           ]}
           disabled={images.length < 3}
           onPress={() => {
-            console.log('Yüklenen görseller:', images);
+            sendFortuneImages(images, setLoading)
           }}
         >
         <Text style={styles.captureText}>{t('send_cup_photo')}</Text>

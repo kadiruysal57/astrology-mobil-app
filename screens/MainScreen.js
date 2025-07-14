@@ -25,7 +25,7 @@ import GoldModal from '../components/GoldModal';
 export default function MainScreen({ navigation }) {
 
 
-    
+
 const gold = useSelector((state) => state.auth.gold || '0');
 const [isGoldModalVisible, setGoldModalVisible] = useState(false);
 
@@ -35,9 +35,7 @@ const user = useSelector((state) => state.auth.user);
 const route = useRoute();
 
 useEffect(() => {
-console.log('params : ', route.params);
 if (route.params?.updated) {
-console.log('params : ', route.params.updated);
 Toast.show({
 type: 'success',
 text1: t('success_update'),
@@ -59,6 +57,7 @@ const FORTUNE_CARDS = [
 key: 'astro_daily',
 label: 'astro_daily',
 live:2,
+free:1,
 image: require('../assets/images/astro-daily-2.png'),
 onPress: () => navigation.navigate('AstroDaily'),
 
@@ -67,6 +66,7 @@ onPress: () => navigation.navigate('AstroDaily'),
 key: 'coffee',
 label: 'coffee_fortune',
 live:2,
+free:2,
 image: require('../assets/images/coffee_fortune_2.png'),
 onPress: () => navigation.navigate('CupPhotoUpload'),
 
@@ -76,6 +76,7 @@ onPress: () => navigation.navigate('CupPhotoUpload'),
 key: 'intention',
 label: 'intention_fortune',
 live:2,
+free:2,
 image: require('../assets/images/intention_fortune.png'),
 onPress: () => navigation.navigate('IntentionFortune'),
 
@@ -84,6 +85,7 @@ onPress: () => navigation.navigate('IntentionFortune'),
 key: 'tarot',
 label: 'tarot',
 live:2,
+free:2,
 image: require('../assets/images/tarot-icon.png'),
 onPress: () => navigation.navigate('Tarot'),
 
@@ -92,6 +94,7 @@ onPress: () => navigation.navigate('Tarot'),
 key: 'dream',
 label: 'dream_interpretation',
 live:2,
+free:2,
 image: require('../assets/images/dream_interpretation.png'),
 onPress: () => navigation.navigate('DreamInterpretation'),
 },
@@ -100,6 +103,7 @@ onPress: () => navigation.navigate('DreamInterpretation'),
 key: 'birthchart',
 label: 'birth_chart',
 live:2,
+free:2,
 image: require('../assets/images/birth_chart.png'),
 onPress: () => navigation.navigate('NatalChart'),
 
@@ -108,6 +112,7 @@ onPress: () => navigation.navigate('NatalChart'),
 key: 'dailylovecompatibility',
 label: 'daily_love_compatibility',
 live:2,
+free:2,
 image: require('../assets/images/daily_love_compatibility.png'),
 onPress: () => navigation.navigate('DailyLoveCompatibility'),
 },
@@ -117,46 +122,42 @@ onPress: () => navigation.navigate('DailyLoveCompatibility'),
 return (
 <ImageBackground source={backgroundImage} style={styles.background}>
     <CustomHeader />
-    
+
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View style={styles.grid}>
             {FORTUNE_CARDS.map((card) => (
-            <TouchableOpacity
-                key={card.key}
-                style={[styles.cardWrapper, { width: cardSize, height: cardSize * 1.25 }]}
-                onPress={() => {
-                if (gold == 0) {
-                    setGoldModalVisible(true);
+            <TouchableOpacity key={card.key} style={[styles.cardWrapper, { width: cardSize, height: cardSize * 1.25 }]}
+                onPress={()=> {
+                if (card.free == 2 && gold == 0) {
+                setGoldModalVisible(true);
                 } else {
-                    card.onPress();
+                card.onPress();
                 }
                 }}
                 activeOpacity={0.85}
-            >
+                >
                 <View style={styles.card}>
-                {card.live === 1 && (
+                    {card.live === 1 && (
                     <View style={styles.liveBadge}>
-                    <Text style={styles.liveBadgeText}>{t('live')}</Text>
+                        <Text style={styles.liveBadgeText}>{t('live')}</Text>
                     </View>
-                )}
-                <Image source={card.image} style={styles.cardImage} />
-                <Text style={styles.cardLabel}>{t(card.label)}</Text>
+                    )}
+                    <Image source={card.image} style={styles.cardImage} />
+                    <Text style={styles.cardLabel}>{t(card.label)}</Text>
                 </View>
             </TouchableOpacity>
             ))}
         </View>
     </ScrollView>
-    <GoldModal
-      isVisible={isGoldModalVisible}
-      onClose={() => setGoldModalVisible(false)}
-      onWatchAd={() => {
+    <GoldModal isVisible={isGoldModalVisible} onClose={()=> setGoldModalVisible(false)}
+        onWatchAd={() => {
         setGoldModalVisible(false);
         // Buraya reklam izleme aksiyonunu ekle
         console.log("Reklam izleniyor...");
-      }}
-    />
-   
-    <FooterMenu activeTab="home" />
+        }}
+        />
+
+        <FooterMenu activeTab="home" />
 </ImageBackground>
 );
 }

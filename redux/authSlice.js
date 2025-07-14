@@ -5,7 +5,6 @@ const initialState = {
   token: null,
   gold: null,
 };
-
 const authSlice = createSlice({
   name: 'auth',
   initialState,

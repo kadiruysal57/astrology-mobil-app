@@ -162,6 +162,9 @@ i18n
           past : 'Past',
           present : 'Present',
           future : 'Future',
+          my_dream_required : 'Dream Space is Required',
+          please_select:'Please Select',
+          required_text : 'Is Required',
         }
       },
       tr: {
@@ -323,6 +326,9 @@ i18n
           past : 'Geçmiş',
           present : 'Şimdi',
           future : 'Gelecek',
+          my_dream_required : 'Rüya Alanı Zorunludur',
+          please_select:'Lütfen Seçim Yapınız',
+          required_text : 'Bu Alan Zorunludur.',
         }
       }
     },

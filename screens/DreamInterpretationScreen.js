@@ -11,17 +11,57 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
+
 import CustomHeader from '../components/CustomHeader';
 import FooterMenu from '../components/FooterMenu';
 
+import FullScreenLoader from '../components/FullScreenLoader';
+import { updateGold } from '../helpers/updateGold';
+import api from '../utils/api';
+
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 
-export default function DreamInterpretationScreen() {
+export default function DreamInterpretationScreen({navigation}) {
   const { t } = useTranslation();
   const [dreamText, setDreamText] = useState('');
+  const [dreamError, setDreamError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
+  const sendDream = async (setLoading) => {
+    if (!dreamText.trim()) {
+      setDreamError(true); 
+      return;
+    }
+    try {
+      setDreamError(false);
+     setLoading(true);
+     const response = await api.post('/my_dream',{
+      my_dream:dreamText,
+     });
+      Toast.show({
+        type: 'success',
+        text1: response.data.message,
+      });
+    
+      await updateGold();
+      setTimeout(() => {
+        navigation.replace('Inbox');
+      }, 1500);
+    } catch (error) {
+      console.log(error.data)
+      await updateGold();
+      navigation.replace('Main');
+      Toast.show({
+        type: 'error',
+        text1: error.response.data.message,
+      });
+      setLoading(false);
+    } 
+  };
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
+      {loading && <FullScreenLoader />}
       <CustomHeader />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -34,18 +74,27 @@ export default function DreamInterpretationScreen() {
             <Text style={styles.subtitle}>{t('tell_me_your_dream')}</Text>
 
             <TextInput
-              style={styles.textInput}
+              style={[
+                styles.textInput,
+                dreamError && { borderColor: 'red', borderWidth: 1 },
+              ]}
               multiline
               maxLength={500}
               placeholder={t('tell_dream_placeholder')}
               placeholderTextColor="#999"
               value={dreamText}
-              onChangeText={setDreamText}
+              onChangeText={(text) => {
+                setDreamText(text);
+                if (text.trim()) setDreamError(false); // yazı girilince hata kalksın
+              }}
             />
+            {dreamError && (
+              <Text style={styles.errorText}>{t('my_dream_required')}</Text>
+            )}
 
             <Text style={styles.charCount}>{dreamText.length} / 500</Text>
 
-            <TouchableOpacity style={styles.button} onPress={() => console.log(dreamText)}>
+            <TouchableOpacity style={styles.button} onPress={() => sendDream(setLoading)}>
               <Text style={styles.buttonText}>{t('continue')}</Text>
             </TouchableOpacity>
           </View>
@@ -107,4 +156,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
+  errorText: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: 5,
+    marginLeft: 4,
+  }
+
 });

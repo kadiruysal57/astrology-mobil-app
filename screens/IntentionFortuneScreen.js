@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    ActivityIndicator,
-    Image,
-    ImageBackground,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  ImageBackground,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
+import { updateGold } from '../helpers/updateGold';
 
 import CustomHeader from '../components/CustomHeader';
 import FooterMenu from '../components/FooterMenu';
-
+import FullScreenLoader from '../components/FullScreenLoader';
+import api from '../utils/api';
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 const imageAssets = [
   require('../assets/images/turkish-coffee.png'),
@@ -20,10 +23,36 @@ const imageAssets = [
   require('../assets/images/turkish-coffee.png'),
 ];
 
-export default function IntentionFortuneScreen() {
+export default function IntentionFortuneScreen({navigation}) {
   const { t } = useTranslation();
   const [loadedStates, setLoadedStates] = useState([false, false, false]);
+  const [loading, setLoading] = useState(false);
 
+  const sendFortuna = async (setLoading) => {
+    try {
+     setLoading(true);
+     const response = await api.post('/coffee-fortune-me');
+     console.log(response)
+      Toast.show({
+        type: 'success',
+        text1: response.data.message,
+      });
+      
+      await updateGold();
+      setTimeout(() => {
+        navigation.replace('Inbox');
+      }, 1500);
+    } catch (error) {
+      console.log(error.data)
+      await updateGold();
+      navigation.replace('Main');
+      Toast.show({
+        type: 'error',
+        text1: error.response.data.message,
+      });
+      setLoading(false);
+    } 
+  };
   useEffect(() => {
     const timers = imageAssets.map((_, index) =>
       setTimeout(() => {
@@ -42,6 +71,7 @@ export default function IntentionFortuneScreen() {
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
+      {loading && <FullScreenLoader />}
       <CustomHeader />
 
       <View style={styles.container}>
@@ -66,6 +96,9 @@ export default function IntentionFortuneScreen() {
             !allLoaded && { opacity: 0.5 },
           ]}
           disabled={!allLoaded}
+          onPress={() => {
+            sendFortuna(setLoading)
+          }}
         >
           <Text style={styles.captureText}>{t('read_intention')}</Text>
         </TouchableOpacity>

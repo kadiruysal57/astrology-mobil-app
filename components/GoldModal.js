@@ -1,5 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
+import { updateGold } from '../helpers/updateGold';
 
 const GoldModal = ({ isVisible, onClose, onWatchAd }) => {
   return (
@@ -13,7 +14,9 @@ const GoldModal = ({ isVisible, onClose, onWatchAd }) => {
         <Text style={styles.title}>🎁 Altın Kazan</Text>
         <Text style={styles.description}>Reklam izleyerek 1 altın kazanabilirsin!</Text>
 
-        <TouchableOpacity style={styles.button} onPress={onWatchAd}>
+        <TouchableOpacity style={styles.button} onPress={function(){
+          updateGold();
+        }}>
           <Text style={styles.buttonText}>Reklam İzle Altın Kazan</Text>
         </TouchableOpacity>
 

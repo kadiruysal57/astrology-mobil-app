@@ -1,45 +1,106 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    ImageBackground,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ImageBackground,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
 import CustomHeader from '../components/CustomHeader';
 import FooterMenu from '../components/FooterMenu';
+import FullScreenLoader from '../components/FullScreenLoader';
+import { updateGold } from '../helpers/updateGold';
+import api from '../utils/api';
 
 const backgroundImage = require('../assets/images/bg-screen-1.png');
 
 const zodiacList = [
-  { label: 'Koç', value: 'aries' },
-  { label: 'Boğa', value: 'taurus' },
-  { label: 'İkizler', value: 'gemini' },
-  { label: 'Yengeç', value: 'cancer' },
-  { label: 'Aslan', value: 'leo' },
-  { label: 'Başak', value: 'virgo' },
-  { label: 'Terazi', value: 'libra' },
-  { label: 'Akrep', value: 'scorpio' },
-  { label: 'Yay', value: 'sagittarius' },
-  { label: 'Oğlak', value: 'capricorn' },
-  { label: 'Kova', value: 'aquarius' },
-  { label: 'Balık', value: 'pisces' },
+  { id: 1, label: 'aries', value: 'aries' },
+  { id: 2, label: 'taurus', value: 'taurus' },
+  { id: 3, label: 'gemini', value: 'gemini' },
+  { id: 4, label: 'cancer', value: 'cancer' },
+  { id: 5, label: 'leo', value: 'leo' },
+  { id: 6, label: 'virgo', value: 'virgo' },
+  { id: 7, label: 'libra', value: 'libra' },
+  { id: 8, label: 'scorpio', value: 'scorpio' },
+  { id: 9, label: 'sagittarius', value: 'sagittarius' },
+  { id: 10, label: 'capricorn', value: 'capricorn' },
+  { id: 11, label: 'aquarius', value: 'aquarius' },
+  { id: 12, label: 'pisces', value: 'pisces' },
 ];
 
-export default function DailyLoveCompatibilityScreen() {
+export default function DailyLoveCompatibilityScreen({ navigation }) {
   const { t } = useTranslation();
 
-  const [myZodiac, setMyZodiac] = useState('aries');
-  const [partnerZodiac, setPartnerZodiac] = useState('leo');
+  const [partnerZodiac, setPartnerZodiac] = useState('');
+  const [partnerZodiacError, setpartnerZodiacError] = useState('');
+
   const [partnerName, setPartnerName] = useState('');
+  const [partnerNameError, setPartnerNameError] = useState('');
+
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState('');
   const [tempValue, setTempValue] = useState('');
+  const user = useSelector((state) => state.auth.user);
+  const zodiacLabel = zodiacList.find(z => z.id === user?.zodiac_sign)?.label || null;
+  const [myZodiac, setMyZodiac] = useState(zodiacLabel);
+  const [myZodiacError, setmyZodiacError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+
+  const sendLoveComment = async (setLoading) => {
+    if (!myZodiac.trim()) {
+      setmyZodiacError(true); 
+      return;
+    }
+    if (!partnerZodiac.trim()) {
+      setpartnerZodiacError(true); 
+      return;
+    }
+    if (!partnerName.trim()) {
+      setPartnerNameError(true); 
+      return;
+    }
+    
+    
+
+    try {
+     setPartnerNameError(false);
+     setpartnerZodiacError(false);
+     setmyZodiacError(false);
+     setLoading(true);
+     const response = await api.post('/love_comment',{
+      partner_name:partnerName,
+      partner_zodiac:zodiacList.find(z => z.value === partnerZodiac)?.id,
+      my_zodiac:zodiacList.find(z => z.value === myZodiac)?.id,
+     });
+      Toast.show({
+        type: 'success',
+        text1: response.data.message,
+      });
+      console.log(response)
+      await updateGold();
+      setTimeout(() => {
+        navigation.replace('Inbox');
+      }, 1500);
+    } catch (error) {
+      console.log(error)
+      await updateGold();
+      navigation.replace('Main');
+      Toast.show({
+        type: 'error',
+        text1: error.response.data.message,
+      });
+      setLoading(false);
+    } 
+  };
 
   const openModal = (type) => {
     setModalType(type);
@@ -83,11 +144,12 @@ export default function DailyLoveCompatibilityScreen() {
                     tempValue === item.value && { color: '#C084FC', fontWeight: 'bold' }
                   ]}
                 >
-                  {item.label}
+                    {t(item.label)}
                 </Text>
               </Pressable>
             ))}
           </ScrollView>
+           
           <View style={styles.modalBtnRow}>
             <TouchableOpacity
               onPress={() => setModalVisible(false)}
@@ -109,33 +171,55 @@ export default function DailyLoveCompatibilityScreen() {
 
   return (
     <ImageBackground source={backgroundImage} style={styles.container}>
-      <CustomHeader title="Günlük Aşk Uyumu" />
+      {loading && <FullScreenLoader />}
+      <CustomHeader />
 
       <View style={styles.form}>
             <Text style={styles.label}>{t('your_zodiac')}</Text>
-            <TouchableOpacity style={styles.pickerWrapper} onPress={() => openModal('my')}>
+            <TouchableOpacity 
+            style={[
+                  styles.pickerWrapper,
+                  myZodiacError && { borderColor: 'red', borderWidth: 1 },
+                ]}
+            onPress={() => openModal('my')}>
                 <Text style={styles.pickerText}>
-                {zodiacList.find((z) => z.value === myZodiac)?.label}
+                {t(zodiacList.find((z) => z.value === myZodiac)?.label || 'please_select')}
                 </Text>
             </TouchableOpacity>
+            {myZodiacError && (
+                        <Text style={styles.errorText}>{t('required_text')}</Text>
+                      )}
 
             <Text style={styles.label}>{t('partner_zodiac')}</Text>
-            <TouchableOpacity style={styles.pickerWrapper} onPress={() => openModal('partner')}>
+            <TouchableOpacity 
+            style={[
+                  styles.pickerWrapper,
+                  partnerZodiacError && { borderColor: 'red', borderWidth: 1 },
+                ]}
+            onPress={() => openModal('partner')}>
                 <Text style={styles.pickerText}>
-                {zodiacList.find((z) => z.value === partnerZodiac)?.label}
+                {t(zodiacList.find((z) => z.value === partnerZodiac)?.label || 'please_select')}
                 </Text>
             </TouchableOpacity>
+            {partnerZodiacError && (
+                        <Text style={styles.errorText}>{t('required_text')}</Text>
+                      )}
 
             <Text style={styles.label}>{t('partner_name')}</Text>
             <TextInput
-                style={styles.input}
+                style={[
+                  styles.input,
+                  partnerNameError && { borderColor: 'red', borderWidth: 1 },
+                ]}
                 placeholder={t('enter_name')}
                 placeholderTextColor="#999"
                 value={partnerName}
                 onChangeText={setPartnerName}
             />
-
-            <TouchableOpacity style={styles.button} onPress={handleComment}>
+            {partnerNameError && (
+                        <Text style={styles.errorText}>{t('required_text')}</Text>
+                      )}
+            <TouchableOpacity style={styles.button} onPress={() => sendLoveComment(setLoading)}>
                 <Text style={styles.buttonText}>{t('comment')}</Text>
             </TouchableOpacity>
      </View>
@@ -160,11 +244,12 @@ const styles = StyleSheet.create({
     color: '#FFD366',
     fontSize: 16,
     marginBottom: 6,
+    marginTop:10,
   },
   pickerWrapper: {
     backgroundColor: '#2D2A4A',
     borderRadius: 10,
-    marginBottom: 20,
+    marginBottom: 0,
     paddingHorizontal: 15,
     paddingVertical: 14,
   },
@@ -179,13 +264,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 10,
     fontSize: 16,
-    marginBottom: 30,
+    marginBottom: 0,
   },
   button: {
     backgroundColor: '#FFD366',
     paddingVertical: 15,
     borderRadius: 10,
     alignItems: 'center',
+    marginTop:30,
   },
   buttonText: {
     color: '#181834',
@@ -239,4 +325,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
+   errorText: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: 5,
+    marginLeft: 4,
+  }
 });
